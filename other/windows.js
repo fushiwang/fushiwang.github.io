@@ -9,7 +9,7 @@ const games = {
     }
   },
   coin: {
-    title: "The Potentially unbalaned coin",
+    title: "The Potentially Unbalanced Coin",
     body: `<p>The coin is fair… or is it? Its chance of heads is either 40%, 50%, or 60%, each equally likely. Flip as often as you like, then call it fair or biased.</p>
       <button type="button" id="flip">Flip the coin</button>
       <p id="ledger" role="status"></p>
