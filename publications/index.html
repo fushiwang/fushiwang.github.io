@@ -22,8 +22,9 @@
 </article>
 <article class="paper">
 <h2>Choosing Predictors in Linear Regression: Prediction Accuracy and Coefficient Precision</h2>
-<p class="meta">Fushi Wang · In development</p>
-<p>Which predictors should a linear model retain, and how does the answer depend on what we want the model to do? Under classical linear regression assumptions, dropping a predictor can reduce the variance of the remaining coefficient estimates. If the omitted predictor carries information about the outcome beyond what the others capture, however, its omission can bias the fitted values. I am exploring whether the statistical evidence for each predictor’s contribution can help weigh these costs when comparing models. For prediction, the question is whether including a predictor reduces error on new observations. For coefficient estimation, the question is whether excluding it improves precision at the cost of bias in the coefficients of interest.</p>
+<p class="meta">Fushi Wang · November 2026</p>
+<p>When does a predictor earn its place in a regression? I compare the average squared bias of a model’s fitted values with the noise variance, and the variance of each retained coefficient estimate with its variance in the full model. I then ask whether a model should earn points for strong evidence that a predictor contributes and lose points for weak evidence. A two-predictor example shows why the weighting is delicate: the estimated cost of omission and the predictor’s <i>p</i>-value can reflect exactly the same evidence. The draft develops a candidate score and leaves its calibration and comparison with AIC and BIC open.</p>
+<div class="actions"><a href="../academic/predictor-selection-working-draft.pdf" download>Working Rough Draft</a></div>
 </article>
 <article class="paper">
 <h2>Social Vulnerability, Disaster Exposure, and County Economic Recovery</h2>

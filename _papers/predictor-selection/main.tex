@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\input{../research.tex}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\RSS}{\operatorname{RSS}}
+\title{Choosing Predictors in Linear Regression:\\ Prediction Accuracy and Coefficient Precision}
+\author{Fushi Wang}
+\date{Working Rough Draft $\cdot$ November 30, 2026}
+\hypersetup{pdftitle={Choosing Predictors in Linear Regression},pdfauthor={Fushi Wang},pdfsubject={Working Rough Draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+When does a predictor earn its place in a regression? I measure the squared bias of fitted values relative to the noise variance and the variance of each retained coefficient estimate relative to its variance in the full model. I then ask whether a predictor's statistical evidence should earn a model points for including it or impose a cost when that evidence is weak. A two-predictor calculation exposes a difficulty: the estimated cost of omission and the partial test can use exactly the same information. I propose a candidate score and identify what would have to be established before using it for selection.
+\end{abstract}
+
+\section{The selection question}
+Suppose I want to estimate the coefficient on schooling and am deciding whether to retain a second predictor associated with schooling. Dropping that predictor can narrow the sampling distribution of the schooling estimate. It can also shift the center of that distribution. If I want to predict the outcome, a different quantity matters: how much of the mean response the second predictor explains beyond schooling.
+
+Chapter~5 of my MA575 linear regression course develops this distinction for nested least-squares models and connects fitted bias to Mallows's $C_p$. The question I want to explore is whether evidence for an individual predictor can help decide which model to retain once the costs of deletion are explicit. A small $p$-value could earn the model points for including the predictor, and a large one could cost it points. Before deciding where that reward should turn into a penalty, I need to specify what the selection is supposed to achieve and which parts of the score are observable.
+
+\clearpage
+\section{Model setup and two unitless comparisons}
+Condition on a fixed design matrix $X$ with $n$ rows and $p$ linearly independent columns, including an intercept. Assume $n-p>2$ and
+\[
+ y=\mu+\varepsilon,\qquad \mu=X\beta,\qquad
+ \varepsilon\mid X\sim N(0,\sigma^2I_n),\qquad \sigma^2>0 .
+\]
+The full model contains the true conditional mean. Normality permits exact tests and the finite-sample calculation below. The bias and variance identities use only the first two moments. Every model uses the same observations and retains the intercept.
+
+Let $F$ index all columns. A candidate retains columns $S$ and deletes $D=F\setminus S$. Write $q=|S|$, $H_S=X_S(X_S'X_S)^{-1}X_S'$ and $M_S=I-H_S$. Then $\widehat\mu_S=H_Sy$ and $\E(\widehat\mu_S)-\mu=-M_S X_D\beta_D$. The omitted signal matters for fitted bias only to the extent that the retained columns cannot reproduce it. My first ratio measures that loss per design point:
+\begin{equation}
+ B(S)=\frac{\|M_S\mu\|^2}{n\sigma^2}.
+\end{equation}
+A value of one means that average squared fitted bias equals one noise variance. Prediction also involves fitted-value variance. At the observed covariates, normalized mean-estimation risk is
+\[
+ R(S)=\frac{\E\|\widehat\mu_S-\mu\|^2}{n\sigma^2}=B(S)+q/n .
+\]
+Predicting independent responses at the same covariates adds one noise unit to every candidate's risk. Prediction at different covariates would require specifying their distribution.
+
+For precision, fix a nonempty set $T$ of slopes of interest before model selection and retain them in every candidate. For $j\in T$, let $j_S$ denote its column position in the candidate. My second ratio is
+\begin{equation}
+ V_j(S)=\frac{\Var(\widehat\beta_{S,j_S}\mid X)}
+                  {\Var(\widehat\beta_{F,j}\mid X)}
+       =\frac{[(X_S'X_S)^{-1}]_{j_Sj_S}}{[(X'X)^{-1}]_{jj}} .
+\end{equation}
+This ratio is known from the design. Its value is at most one because removing controls leaves at least as much residual variation in predictor $j$. I average it over the same $T$ in every candidate to obtain $V_T(S)$. A lower ratio means a more precise estimate, but the reduced slope can target a different quantity: its bias relative to the corresponding full-model coefficients is given by the relevant entries of $(X_S'X_S)^{-1}X_S'X_D\beta_D$. If accuracy of a particular slope is the objective, its squared bias must enter alongside its variance.
+
+\clearpage
+\section{When should evidence earn a model points?}
+\paragraph{Estimating the omitted signal.}
+Let $d=p-q$, $\nu=n-p$, $s_F^2=\RSS_F/\nu$, and $\Delta_S=\RSS_S-\RSS_F$, where $\RSS$ is residual sum of squares. The change in residual sum of squares contains both signal and noise: $\E(\Delta_S)/\sigma^2=nB(S)+d$. Under the Gaussian model, $\Delta_S$ is independent of $s_F^2$ because the two use orthogonal projections, and $\E(\sigma^2/s_F^2)=\nu/(\nu-2)$. This gives the observable quantities
+\[
+ \widehat B(S)=\frac{1}{n}\left(\frac{\nu-2}{\nu}\frac{\Delta_S}{s_F^2}-d\right),
+ \qquad \widehat R(S)=\widehat B(S)+q/n .
+\]
+For each prespecified candidate, $\widehat B(S)$ is unbiased and can be negative in a sample. Searching for the smallest estimate introduces selection optimism. Using the full-model noise estimate gives every candidate the same benchmark.
+
+\paragraph{A first scoring rule.}
+Let $u_j$ be the two-sided partial $t$-test $p$-value for $H_{0j}:\beta_j=0$, computed once in the full model. This gives each predictor the same conditioning variables throughout the search. For illustration, assign $g(u)=r$ for $u\leq a$ and $g(u)=-c$ otherwise, with $0<a<1$ and $r,c>0$. Let $O_S$ index the optional slopes included in $S$. One candidate score to minimize is
+\begin{equation}
+ L(S)=w\widehat R(S)+(1-w)V_T(S)-\frac{1}{n}\sum_{j\in O_S}g(u_j),
+ \qquad 0\leq w\leq1 .
+ \label{eq:score}
+\end{equation}
+For a prediction objective, set $w=1$ and omit the precision term. Smaller $w$ gives greater weight to precision of the target slopes. The factor $1/n$ puts a point on the scale of one fitted degree of freedom in prediction risk. Through the last term, including a strongly supported predictor lowers the score by $r/n$, while including a weakly supported one raises it by $c/n$. The other terms can outweigh either adjustment. The cutoff and weights are research choices. Removing measurement units does not settle their relative importance.
+
+\paragraph{A chance benchmark.}
+For one prespecified null predictor, $u_j$ is uniform under the assumptions above. Its probability of appearing convincing at cutoff $a$ is exactly $a$, and its expected point award before selection is $ar-(1-a)c$. Requiring zero expected points under this null would give $c=ar/(1-a)$. This fixes a reward-to-penalty ratio for a given cutoff but leaves the cutoff and overall scale open. With $m_0$ null slopes, the expected number crossing the cutoff is $m_0a$, even for dependent tests. Searching over subsets can preferentially retain these chance successes. The full-model tests therefore provide inputs to the score, not calibrated inference about the winners.
+
+\clearpage
+\section{An analytical check with two predictors}
+Take centered predictors $x$ and $z$ with $x'x=z'z=n$ and $x'z=n\rho$, $|\rho|<1$. Keep the intercept and $x$ in both models. The signal in $z$ after accounting for $x$ has squared signal-to-noise ratio
+\[
+ \delta^2=n(1-\rho^2)\beta_z^2/\sigma^2 .
+\]
+Deleting $z$ increases normalized squared fitted bias by $\delta^2/n$ and saves $1/n$ in fitted-value variance. The reduced model therefore has lower prediction risk at this design exactly when $\delta^2<1$. For the slope on $x$, the variance ratio falls to $1-\rho^2$, but the reduced estimate has bias $\rho\beta_z$. Its mean squared error relative to the full-model slope variance is consequently
+\[
+ \frac{\E[(\widehat\beta_{x,\mathrm{red}}-\beta_x)^2]}
+ {\Var(\widehat\beta_{x,\mathrm{full}}\mid X)}
+ =1+\rho^2(\delta^2-1).
+\]
+When $\rho=0$, deleting $z$ leaves the schooling slope estimate unchanged, even if $z$ predicts the outcome well. When $\rho\ne0$, prediction risk and slope mean squared error happen to favor deletion at the same population threshold in this example. Precision alone would favor deletion for every $\beta_z$. This is why the distinction between a precise coefficient and an accurate coefficient matters for choosing the objective.
+
+\paragraph{Does the reward count the same signal twice?}
+For this single deletion, $\Delta_S/s_F^2=t_z^2$ exactly, where $t_z$ is the full-model partial test statistic for $z$. Thus both the estimated cost of omission and the proposed evidence reward depend on the same observed contrast. A reward changes the decision boundary, but it supplies no independent evidence about $z$. With correlated predictors, weak individual tests can also coexist with a strong joint contribution. These cases make an evidence-free version of the score an essential benchmark.
+
+\paragraph{What remains open.}
+For Gaussian regressions fit to the same responses, AIC and BIC rank models by $n\log(\RSS_S/n)+2q$ and $n\log(\RSS_S/n)+q\log n$, respectively, up to constants common to all candidates. A subsequent comparison would hold the candidate set fixed and evaluate these criteria, equation~\eqref{eq:score}, and the same score with the evidence term set to zero. Recovery of the truly nonzero coefficients, prediction error, and error in the named slopes should be assessed separately. Establishing whether the points term helps on any of these objectives, and choosing its weights independently of the data used for evaluation, remain questions for future work.
+
+\medskip\noindent\textit{Sources.} MA575, \emph{Linear Regression}, Fall 2025, Chapter 5, \emph{Variable Selection and Model Comparison}, Sections 1--2.4. H. Akaike (1974), \href{https://doi.org/10.1109/TAC.1974.1100705}{\emph{A New Look at the Statistical Model Identification}}. G. Schwarz (1978), \href{https://doi.org/10.1214/aos/1176344136}{\emph{Estimating the Dimension of a Model}}.
+\end{document}
