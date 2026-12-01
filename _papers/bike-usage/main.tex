@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\input{../research.tex}
+\title{Predicting and Understanding Bike Usage Patterns Based on Temperature and Time-Based Predictor}
+\author{Collaborative research project}
+\date{}
+\hypersetup{pdftitle={Predicting and Understanding Bike Usage Patterns Based on Temperature and Time-Based Predictor},pdfauthor={Collaborative research project}}
+\begin{document}
+\maketitle
+\begin{abstract}
+How well do weather and calendar information predict hourly bike rentals in Washington, D.C.? We fit ordinary least squares, lasso, and ridge models to 2011 observations and forecast demand in 2012. The three models produce similar errors, averaging 110--112 rentals per hour. A log-linear specification that allows the hourly demand profile to differ between working and nonworking days reduces mean absolute error to 95.54 rentals. All four models have difficulty predicting the highest-demand hours.
+\end{abstract}
+
+\section{Introduction}
+A bike-sharing operator must anticipate demand at a particular hour. A warm afternoon and a weekday commute can both draw riders, but their effects need not follow the same timetable. This study asks which weather and calendar variables help predict rentals, whether shrinkage improves on ordinary least squares (OLS), and whether allowing a different daily profile on working days improves forecasts.
+
+We use 2011 to estimate the models and reserve 2012 for evaluation. This split follows the order in which an operator would receive the data. We compare fitted models using their in-sample diagnostics, then evaluate forecasts in the original unit of interest: the number of rentals in one hour.
+
+\section{Data and predictor construction}
+The \href{https://doi.org/10.24432/C5W894}{Bike Sharing Dataset} records hourly and daily rentals for casual and registered users in Washington, D.C. Our response $Y_t$ is the sum of the two rider counts in hour $t$. Hour is recorded from 0 to 23. Working days exclude weekends and holidays. The weather indicator distinguishes clear, misty, light-precipitation, and severe conditions. The remaining fields and coding conventions are given in Appendix~\ref{app:fields}.
+
+Temperature and apparent temperature convey much of the same information. We retain apparent temperature because it measures conditions as riders experience them. Weekday overlaps with working-day and holiday indicators. The baseline model uses hour and month to capture much of the variation otherwise attributed to the workweek. The interaction model later allows its hourly profile to change on working days. Humidity and wind speed enter separately. In the exploratory plots, temperature is positively associated with use by both rider groups, while the relationships with humidity and wind are weaker (Figure~\ref{fig:explore}). We use month and season to capture calendar variation beyond measured weather. Hour and month enter as categorical predictors, so adjacent hours or months need not have equally spaced effects.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.85\linewidth]{figures/rental-correlations.png}
+\caption{Exploratory relationships among casual and registered rentals, season, weather, temperature, humidity, and wind speed. Pairwise correlations appear above the diagonal and observations below it.}\label{fig:explore}
+\end{figure}
+
+\section{Model specifications}
+\subsection{Ordinary least squares}
+The full candidate model includes apparent temperature, humidity, hour, wind speed, month, seasonal indicators, holidays, and weather categories. The reduced candidate drops season and includes working-day status. The further reduced candidate also drops month. The original analysis considers partial $F$-tests, information criteria, and variance inflation factors when selecting predictors. Because the displayed full and reduced formulas also differ in their working-day terms, the joint specifications matter when interpreting the comparisons.
+
+Month and season are highly related to one another. The reported generalized variance inflation factor for month falls from 356.70 in the full model to 6.53 in the reduced model. Removing both calendar terms, however, lowers adjusted $R^2$ from 0.6826 to 0.6543. Stepwise selection retains both month and season. The selected model's weather coefficients have interpretable directions: higher apparent temperature predicts more rentals, and higher humidity, stronger wind, and light precipitation predict fewer. Appendix~\ref{app:output} gives the reported model output.
+
+\subsection{Regularization}
+Lasso penalizes the sum of absolute slope coefficients, while ridge penalizes their sum of squares. We fit both to the design matrix of the selected linear model and choose each penalty by cross-validation on the training data. The selected penalties are 0.03191773 for lasso and 5.9808 for ridge. For these penalized models the reported adjusted $R^2$ uses the number of nonzero slopes in the adjustment. The coefficient paths illustrate how apparent temperature, weather indicators, and other terms respond to the penalty (Figure~\ref{fig:paths}). The selected OLS output reports an apparent-temperature coefficient of 166.681 and a humidity coefficient of $-76.653$ on the dataset's normalized scales. The corresponding lasso coefficients are 174.718 and $-76.533$. Shrinkage changes several weather and wind coefficients while preserving the signs of these two predictors.
+
+\begin{figure}[htbp]\centering
+\panel{.48}{lasso-paths}{(a) Lasso}\hfill\panel{.48}{ridge-paths}{(b) Ridge}
+\caption{Coefficient paths against the penalty scale. Each curve follows one fitted coefficient as the penalty changes.}\label{fig:paths}
+\end{figure}
+
+\subsection{Hour and working-day interaction}
+The holdout distribution has many low-rental hours and a long upper tail. A single working-day intercept would impose the same hourly pattern on both types of day. The fourth specification takes the logarithm of demand and interacts hour with the working-day indicator. Writing the retained weather and calendar controls as $X_t$, its distinguishing features are
+\[
+  \log Y_t = \alpha + X_t'\beta + \gamma_{h(t)} + \delta D_t
+                + \theta_{h(t)} D_t + \varepsilon_t ,
+\]
+where $D_t$ denotes a working day and one hour is the reference category. Forecasts are exponentiated before comparison with observed rentals. The printed model summary uses a linear apparent-temperature term. The R Markdown appendix also shows a variant with a second-degree temperature polynomial and one training row removed. Because the log specification models a different response scale, its larger training $R^2$ does not by itself establish better forecasts in rental units.
+
+\section{Diagnostics}
+The normal quantile plot departs from a straight line, especially in the upper tail. The Anderson--Darling test gives $A=62.656$ ($p<2.2\times10^{-16}$). A residual-versus-fitted plot shows a widening spread. The Breusch--Pagan statistic is 2,839.9 on 45 degrees of freedom ($p<2.2\times10^{-16}$). These diagnostics qualify inference based on conventional OLS standard errors and motivate evaluation on held-out observations.
+\begin{figure}[htbp]\centering
+\panel{.48}{normal-quantiles}{(a) Normal quantiles}\hfill\panel{.48}{residuals-fitted}{(b) Residuals against fitted values}
+\caption{OLS residual diagnostics. The right-hand panel shows substantial dispersion at high fitted demand.}\label{fig:diagnostics}
+\end{figure}
+
+\section{Prediction in 2012}
+For observed rentals $Y_t$ and predictions $\widehat Y_t$, mean absolute error is $\mathrm{MAE}=n^{-1}\sum_t |Y_t-\widehat Y_t|$. We also express it relative to the holdout mean (234.6664 rentals) and standard deviation (208.9109 rentals). The percentage column in Table~\ref{tab:forecast} divides MAE by the overall mean demand. It is therefore distinct from averaging percentage errors across individual hours.
+
+\begin{table}[htbp]\centering
+\caption{Training fit and hourly prediction errors on the 2012 holdout}\label{tab:forecast}
+\begin{tabular}{lrrrr}\toprule
+ & Training adj.\ $R^2$ & MAE & MAE/mean & MAE/SD\\\midrule
+OLS & 0.6826 & 110.3905 & 47.04\% & 0.5284\\
+Lasso & 0.6826 & 110.2888 & 47.00\% & 0.5279\\
+Ridge & 0.6758 & 111.6865 & 47.59\% & 0.5346\\
+Log OLS with interaction & 0.9201 & 95.5385 & 40.71\% & 0.4573\\\bottomrule
+\end{tabular}
+\caption*{Training fit for log OLS is on the log scale. Its ordinary $R^2$ is 0.9207. All holdout errors are on the rental-count scale.}
+\end{table}
+
+Lasso and OLS differ by about one tenth of a rental per hour in mean absolute error. Ridge has a slightly larger error. By comparison, the log interaction model improves on OLS by about 15 rentals per hour. The scatterplots still show substantial underprediction during some peak hours. The improvement in average error therefore has a practical limit for an operator trying to anticipate the busiest periods.
+
+
+\section{Discussion}
+Weather, month, season, and hour together explain much of the variation in 2011 rentals. Regularization yields very similar forecasts to the selected linear regression. Allowing the workday profile to vary by hour and estimating demand on the log scale produces the smallest reported holdout error. Because those two changes enter together, the comparison cannot isolate the gain attributable to either change alone. The persistent upper-tail errors matter for operational planning, even where average forecasts improve.
+
+\begin{figure}[htbp]\centering
+\panel{.48}{holdout-ols}{(a) OLS}\hfill\panel{.48}{holdout-lasso}{(b) Lasso}\\[6pt]
+\panel{.48}{holdout-ridge}{(c) Ridge}\hfill\panel{.48}{holdout-log-interaction}{(d) Log OLS with interaction}
+\caption{Predicted and actual hourly rentals in 2012. The reference line marks exact predictions. Points above it are hours for which demand was underpredicted.}\label{fig:holdout}
+\end{figure}
+
+\clearpage\appendix
+\section{Data fields and demand distribution}\label{app:fields}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Field & Definition or coding\\\midrule
+\texttt{instant}, \texttt{dteday} & Record index and observation date.\\
+\texttt{yr}, \texttt{mnth}, \texttt{hr} & Year (0 for 2011, 1 for 2012), month (1--12), and hour (0--23, hourly file only).\\
+\texttt{season} & Spring, summer, fall, winter (coded 1--4).\\
+\texttt{weekday}, \texttt{holiday}, \texttt{workingday} & Day of week, holiday status, and indicator for a day that is neither a weekend nor a holiday.\\
+\texttt{weathersit} & Clear or partly cloudy, mist, light rain or snow, and heavy precipitation or severe weather (coded 1--4).\\
+\texttt{temp}, \texttt{atemp} & Temperature and apparent temperature in Celsius, scaled by 41 and 50 respectively.\\
+\texttt{hum}, \texttt{windspeed} & Humidity divided by 100 and wind speed divided by 67.\\
+\texttt{casual}, \texttt{registered}, \texttt{cnt} & Rental counts for casual riders, registered riders, and both groups combined.\\\bottomrule
+\end{tabularx}
+\begin{figure}[htbp]\centering\includegraphics[width=.74\linewidth]{figures/holdout-distribution.png}
+\caption{Distribution of total hourly rentals in the 2012 holdout. The first bin pools low counts, including positive values.}
+\end{figure}
+\clearpage\section{Reported model output}\label{app:output}
+\input{output}
+\clearpage\section{Analysis code}
+The following listing preserves the analysis steps printed in the original R Markdown appendix. The accompanying \href{https://fushiwang.github.io/academic/bike-usage-code.zip}{notebook and data download} provides the portable version.
+\input{code}
+\end{document}

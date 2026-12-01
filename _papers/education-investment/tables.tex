@@ -1,0 +1,290 @@
+\subsection{Variable definitions}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Variable & Definition\\\midrule
+\texttt{educ\_rev}, \texttt{educ\_sq}, \texttt{educ\_cb} & Completed years of schooling and its square and cube.\\
+\texttt{educ\_cat} & Attainment group derived from the original education categories.\\
+\texttt{int\_la}, \texttt{int\_la\_log} & Interest income plus one dollar, and its natural logarithm.\\
+\texttt{incother} & Total income less interest income.\\
+\texttt{int\_inc} & Interest exceeds other income, subject to the debt and low-interest exclusions documented in the code.\\
+\texttt{age}, \texttt{nchild} & Age in years and number of children.\\
+\texttt{male}, \texttt{married}, \texttt{working} & Indicators for male sex, marriage, and labor-force participation.\\
+\texttt{black}, \texttt{white}, \texttt{asian} & Indicators for the corresponding survey race categories.\\
+\texttt{northeast}, \texttt{south}, \texttt{west} & Regional indicators, with the Midwest as the reference.\\
+\texttt{y\_2008}, \texttt{y\_2020} & Indicators for the two focal survey years.\\\bottomrule
+\end{tabularx}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrrrrr@{}}
+\caption{Summary statistics for the estimation sample}\\
+\toprule
+Variable & $N$ & Mean & SD & Min. & Max.\\\midrule
+\endfirsthead
+\toprule
+Variable & $N$ & Mean & SD & Min. & Max.\\\midrule
+\endhead
+\bottomrule\endfoot
+age & 855,631 & 44.44 & 18.42 & 15 & 85\\
+nchild & 855,631 & 0.797 & 1.137 & 0 & 9\\
+int\_la & 855,631 & 1,269 & 6,916 & 1 & 280,001\\
+incother & 855,631 & 38,136 & 58,978 & -17,998 & 2,077,499\\
+educ\_rev & 855,631 & 13.31 & 3.022 & 0 & 20\\
+educ\_sq & 855,631 & 186.4 & 76.44 & 0 & 400\\
+educ\_cb & 855,631 & 2,707 & 1,608 & 0 & 8,000\\
+int\_inc & 855,631 & 0.016 & 0.000 & 0 & 1\\
+int\_la\_log & 855,631 & 2.264 & 3.093 & 0 & 12.54\\
+y\_2008 & 855,631 & 0.182 & 0.386 & 0 & 1\\
+y\_2020 & 855,631 & 0.145 & 0.352 & 0 & 1\\
+male & 855,631 & 0.477 & 0.499 & 0 & 1\\
+white & 855,631 & 0.784 & 0.412 & 0 & 1\\
+black & 855,631 & 0.118 & 0.323 & 0 & 1\\
+asian & 855,631 & 0.0581 & 0.234 & 0 & 1\\
+married & 855,631 & 0.516 & 0.500 & 0 & 1\\
+working & 855,631 & 0.640 & 0.480 & 0 & 1\\
+northeast & 855,631 & 0.179 & 0.384 & 0 & 1\\
+south & 855,631 & 0.340 & 0.474 & 0 & 1\\
+west & 855,631 & 0.274 & 0.446 & 0 & 1\\
+ehat\_cb\_s & 855,631 & -1.28e-06 & 6,829 & -4,861 & 276,611\\
+\end{longtable}
+}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrrrr@{}}
+\caption{Means by schooling group; sample sizes appear in Table~\ref{tab:groups}}\\
+\toprule
+Variable & Below HS & High school & College & Advanced/trade\\\midrule
+\endfirsthead
+\toprule
+Variable & Below HS & High school & College & Advanced/trade\\\midrule
+\endhead
+\bottomrule\endfoot
+age & 36.29 & 45.52 & 45.87 & 49.54\\
+nchild & 0.567 & 0.796 & 0.933 & 0.947\\
+int\_la & 151.9 & 782.2 & 2,450 & 3,760\\
+incother & 10,669 & 30,821 & 58,762 & 88,355\\
+int\_la\_log & 0.604 & 1.888 & 3.697 & 4.594\\
+white & 0.774 & 0.782 & 0.797 & 0.783\\
+black & 0.131 & 0.132 & 0.0840 & 0.0822\\
+asian & 0.0432 & 0.0419 & 0.0924 & 0.112\\
+married & 0.281 & 0.509 & 0.649 & 0.716\\
+working & 0.367 & 0.656 & 0.768 & 0.782\\
+northeast & 0.162 & 0.170 & 0.198 & 0.225\\
+south & 0.363 & 0.340 & 0.321 & 0.337\\
+west & 0.285 & 0.274 & 0.276 & 0.255\\
+\end{longtable}
+}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrrrrrr@{}}
+\caption{Simple regressions under six functional forms}\\
+\toprule
+Variable & Linear & Quadratic & Cubic & Lin-log & Log-lin & Log-log\\\midrule
+\endfirsthead
+\toprule
+Variable & Linear & Quadratic & Cubic & Lin-log & Log-lin & Log-log\\\midrule
+\endhead
+\bottomrule\endfoot
+educ\_rev & 319.4*** &  &  &  &  & \\*
+ & (2.444) &  &  &  &  & \\
+educ\_sq &  & 13.81*** &  &  &  & \\
+ &  & (0.0964) &  &  &  & \\
+educ\_cb &  &  & 0.678*** &  &  & \\
+ &  &  & (0.00458) &  &  & \\
+educ\_log &  &  &  & 3,081*** &  & 3.759***\\
+ &  &  &  & (27.83) &  & (0.0119)\\
+educ &  &  &  &  & 0.0459*** & \\
+ &  &  &  &  & (0.000120) & \\
+Constant & -2,986*** & -1,307*** & -568.5*** & -6,622*** & -1.519*** & -7.361***\\*
+ & (33.38) & (19.43) & (14.42) & (71.70) & (0.0104) & (0.0306)\\
+Observations & 859,372 & 859,372 & 859,372 & 856,450 & 859,372 & 856,450\\
+R-squared & 0.019 & 0.023 & 0.025 & 0.014 & 0.146 & 0.105\\
+\end{longtable}
+}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrrrrrr@{}}
+\caption{Multiple regressions under six functional forms}\\
+\toprule
+Variable & Linear & Quadratic & Cubic & Lin-log & Log-lin & Log-log\\\midrule
+\endfirsthead
+\toprule
+Variable & Linear & Quadratic & Cubic & Lin-log & Log-lin & Log-log\\\midrule
+\endhead
+\bottomrule\endfoot
+educ\_rev & 181.7*** & -223.5*** & 95.66*** &  & 0.248*** & \\*
+ & (2.647) & (11.07) & (28.33) &  & (0.00105) & \\
+educ\_sq &  & 16.72*** & -15.89*** &  &  & \\
+ &  & (0.444) & (2.702) &  &  & \\
+educ\_cb &  &  & 0.974*** &  &  & \\
+ &  &  & (0.0796) &  &  & \\
+age & 27.69*** & 26.60*** & 27.15*** & 28.64*** & 0.0279*** & 0.0291***\\*
+ & (0.438) & (0.438) & (0.441) & (0.440) & (0.000174) & (0.000176)\\
+incother & 0.0197*** & 0.0189*** & 0.0187*** & 0.0205*** & 1.18e-05*** & 1.26e-05***\\*
+ & (0.000139) & (0.000141) & (0.000141) & (0.000138) & (5.53e-08) & (5.51e-08)\\
+black & -259.9*** & -255.3*** & -251.3*** & -257.9*** & -0.387*** & -0.385***\\*
+ & (42.76) & (42.73) & (42.73) & (42.93) & (0.0170) & (0.0172)\\
+white & 264.6*** & 240.7*** & 242.1*** & 281.7*** & 0.364*** & 0.387***\\*
+ & (37.53) & (37.50) & (37.50) & (37.68) & (0.0149) & (0.0151)\\
+asian & -34.43 & -150.2*** & -147.6*** & 31.05 & 0.0637*** & 0.149***\\*
+ & (47.37) & (47.43) & (47.43) & (47.59) & (0.0189) & (0.0190)\\
+male & 218.2*** & 228.6*** & 221.2*** & 195.3*** & -0.0172*** & -0.0435***\\*
+ & (14.93) & (14.92) & (14.93) & (14.97) & (0.00594) & (0.00599)\\
+nchild & -142.2*** & -150.6*** & -148.7*** & -142.5*** & -0.138*** & -0.137***\\*
+ & (7.093) & (7.091) & (7.092) & (7.127) & (0.00282) & (0.00285)\\
+married & 283.2*** & 265.1*** & 269.0*** & 319.2*** & 0.654*** & 0.697***\\*
+ & (17.07) & (17.06) & (17.06) & (17.11) & (0.00679) & (0.00685)\\
+working & -525.8*** & -512.4*** & -484.8*** & -484.8*** & 0.209*** & 0.254***\\*
+ & (17.09) & (17.08) & (17.22) & (17.12) & (0.00680) & (0.00685)\\
+y\_2008 & -40.45** & -39.50** & -41.23** & -45.77** & 0.0174** & 0.0120\\*
+ & (19.20) & (19.19) & (19.19) & (19.28) & (0.00764) & (0.00772)\\
+y\_2020 & 659.3*** & 658.2*** & 661.1*** & 669.4*** & 0.290*** & 0.301***\\*
+ & (21.06) & (21.04) & (21.04) & (21.13) & (0.00838) & (0.00846)\\
+northeast & -54.25** & -78.44*** & -81.97*** & -41.01* & -0.0953*** & -0.0785***\\*
+ & (23.48) & (23.47) & (23.47) & (23.56) & (0.00934) & (0.00943)\\
+south & -205.7*** & -228.1*** & -232.4*** & -200.0*** & -0.441*** & -0.430***\\*
+ & (20.50) & (20.49) & (20.49) & (20.57) & (0.00816) & (0.00823)\\
+west & -98.54*** & -122.1*** & -119.2*** & -93.50*** & -0.342*** & -0.332***\\*
+ & (21.41) & (21.40) & (21.40) & (21.49) & (0.00852) & (0.00860)\\
+educ\_log &  &  &  & 1,688*** &  & 2.417***\\
+ &  &  &  & (29.36) &  & (0.0118)\\
+Constant & -3,089*** & -684.1*** & -1,529*** & -5,120*** & -3.104*** & -6.152***\\*
+ & (54.73) & (84.02) & (108.8) & (84.65) & (0.0218) & (0.0339)\\
+Observations & 855,631 & 855,631 & 855,631 & 852,709 & 855,631 & 852,709\\
+R-squared & 0.058 & 0.060 & 0.060 & 0.057 & 0.254 & 0.244\\
+\end{longtable}
+}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lr@{}}
+\caption{Schooling and the indicator for interest exceeding other income}\\
+\toprule
+Variable & Years of schooling\\\midrule
+\endfirsthead
+\toprule
+Variable & Years of schooling\\\midrule
+\endhead
+\bottomrule\endfoot
+int\_inc & 0.930***\\*
+ & (0.0256)\\
+Constant & 13.30***\\*
+ & (0.00329)\\
+Observations & 855,631\\
+R-squared & 0.002\\
+\end{longtable}
+}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrrr@{}}
+\caption{Log-linear regressions with education interactions}\\
+\toprule
+Variable & Age & Male & Other income\\\midrule
+\endfirsthead
+\toprule
+Variable & Age & Male & Other income\\\midrule
+\endhead
+\bottomrule\endfoot
+educ\_rev & 0.131*** & 0.250*** & 0.258***\\*
+ & (0.00270) & (0.00140) & (0.00117)\\
+age & -0.00206*** & 0.0279*** & 0.0274***\\*
+ & (0.000662) & (0.000174) & (0.000176)\\
+educ\_age & 0.00243*** &  & \\*
+ & (5.18e-05) &  & \\
+incother & 1.17e-05*** & 1.18e-05*** & 1.77e-05***\\*
+ & (5.52e-08) & (5.55e-08) & (3.09e-07)\\
+black & -0.379*** & -0.387*** & -0.387***\\*
+ & (0.0170) & (0.0170) & (0.0170)\\
+white & 0.361*** & 0.364*** & 0.363***\\*
+ & (0.0149) & (0.0149) & (0.0149)\\
+asian & 0.0990*** & 0.0643*** & 0.0706***\\*
+ & (0.0188) & (0.0189) & (0.0189)\\
+male & -0.0353*** & 0.0359 & -0.0242***\\*
+ & (0.00595) & (0.0263) & (0.00595)\\
+nchild & -0.129*** & -0.138*** & -0.139***\\*
+ & (0.00283) & (0.00282) & (0.00282)\\
+married & 0.657*** & 0.654*** & 0.650***\\*
+ & (0.00678) & (0.00679) & (0.00679)\\
+working & 0.260*** & 0.208*** & 0.179***\\*
+ & (0.00688) & (0.00681) & (0.00696)\\
+y\_2008 & 0.0189** & 0.0175** & 0.0194**\\*
+ & (0.00763) & (0.00764) & (0.00764)\\
+y\_2020 & 0.289*** & 0.290*** & 0.287***\\*
+ & (0.00837) & (0.00838) & (0.00838)\\
+northeast & -0.0917*** & -0.0954*** & -0.0937***\\*
+ & (0.00933) & (0.00934) & (0.00934)\\
+south & -0.438*** & -0.441*** & -0.439***\\*
+ & (0.00815) & (0.00816) & (0.00816)\\
+west & -0.344*** & -0.342*** & -0.342***\\*
+ & (0.00851) & (0.00852) & (0.00852)\\
+educ\_male &  & -0.00400** & \\
+ &  & (0.00193) & \\
+educ\_incother &  &  & -3.62e-07***\\
+ &  &  & (1.86e-08)\\
+Constant & -1.702*** & -3.130*** & -3.211***\\*
+ & (0.0370) & (0.0252) & (0.0225)\\
+Observations & 855,631 & 855,631 & 855,631\\
+R-squared & 0.256 & 0.254 & 0.255\\
+\end{longtable}
+}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrr@{}}
+\caption{Sensitivity of the male coefficient to including other income}\\
+\toprule
+Variable & Income included & Income excluded\\\midrule
+\endfirsthead
+\toprule
+Variable & Income included & Income excluded\\\midrule
+\endhead
+\bottomrule\endfoot
+educ\_rev & 0.248*** & 0.306***\\*
+ & (0.00105) & (0.00104)\\
+age & 0.0279*** & 0.0329***\\*
+ & (0.000174) & (0.000177)\\
+incother & 1.18e-05*** & \\*
+ & (5.53e-08) & \\
+black & -0.387*** & -0.392***\\*
+ & (0.0170) & (0.0175)\\
+white & 0.364*** & 0.412***\\*
+ & (0.0149) & (0.0153)\\
+asian & 0.0637*** & 0.124***\\*
+ & (0.0189) & (0.0193)\\
+male & -0.0172*** & 0.187***\\*
+ & (0.00594) & (0.00602)\\
+nchild & -0.138*** & -0.111***\\*
+ & (0.00282) & (0.00289)\\
+married & 0.654*** & 0.717***\\*
+ & (0.00679) & (0.00696)\\
+working & 0.209*** & 0.550***\\*
+ & (0.00680) & (0.00678)\\
+y\_2008 & 0.0174** & -0.0359***\\*
+ & (0.00764) & (0.00784)\\
+y\_2020 & 0.290*** & 0.358***\\*
+ & (0.00838) & (0.00859)\\
+northeast & -0.0953*** & -0.0486***\\*
+ & (0.00934) & (0.00959)\\
+south & -0.441*** & -0.417***\\*
+ & (0.00816) & (0.00837)\\
+west & -0.342*** & -0.311***\\*
+ & (0.00852) & (0.00874)\\
+Constant & -3.104*** & -4.089***\\*
+ & (0.0218) & (0.0218)\\
+Observations & 855,631 & 855,631\\
+R-squared & 0.254 & 0.215\\
+\end{longtable}
+}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lrrrrr@{}}
+\caption{Reported significance levels for individual and joint tests}\\
+\toprule
+Null hypothesis & Simple & Controlled & Age int. & Male int. & Income int.\\\midrule
+\endfirsthead
+\toprule
+Null hypothesis & Simple & Controlled & Age int. & Male int. & Income int.\\\midrule
+\endhead
+\bottomrule\endfoot
+Schooling slope zero & 0.000 & 0.000 & 0.000 & 0.000 & 0.000\\
+Equal race coefficients & N/A & 0.000 & 0.000 & 0.000 & 0.000\\
+Equal region coefficients & N/A & 0.000 & 0.000 & 0.000 & 0.000\\
+\end{longtable}
+}
+Standard errors appear in parentheses. The original significance marks denote $p<0.01$ (***), $p<0.05$ (**), and $p<0.10$ (*).

@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\input{../research.tex}
+\title{The Impact of Education Attainment on Investment Choices}
+\author{Fushi Wang \qquad Viroop Konchada \qquad Devansh Shah}
+\date{December 2023}
+\hypersetup{pdftitle={The Impact of Education Attainment on Investment Choices},pdfauthor={Fushi Wang, Viroop Konchada, and Devansh Shah}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Does the association between schooling and interest income persist after accounting for income from other sources? We use six cross-sections of the U.S. Current Population Survey between 2007 and 2022 to compare linear, polynomial, and logarithmic specifications. In the sample of 855,631 observations with complete controls, years of schooling are positively associated with interest income. The estimated gradient varies with age, sex, other income, and the functional form of the model. Interest income measures one component of investment returns, and the observational estimates leave open how much of the association is attributable to schooling itself.
+\end{abstract}
+
+\section{Introduction}
+More education can increase earnings, leaving a household with more disposable income to save. Schooling may also change how a person uses a given income through financial knowledge, familiarity with investment products, or willingness to participate in financial markets. We examine whether educational attainment is associated with interest receipts after accounting for income from other sources.
+
+Our outcome is annual pretax interest income, which can arise from savings accounts, certificates of deposit, bonds, and other interest-bearing assets. It combines decisions about how much to hold in these assets with the returns those assets pay. It does not measure capital gains, portfolio risk, or an investor's overall success.
+
+We pool observations around two periods of economic disruption: 2007, 2008, and 2010, and 2019, 2020, and 2022. Indicators for 2008 and 2020 allow average interest receipts in those survey years to differ from those of the other sampled years. These repeated cross-sections describe differences across respondents. They do not follow an individual's portfolio through a crisis.
+
+\section{Related research}
+Cole et al.\ (2012) examine schooling and financial behavior using U.S. Census samples. They report a 3.54 percentage point increase in the probability of financial market participation per additional year of schooling in an OLS comparison. The question here is narrower: conditional on income, how does the amount of reported interest vary with schooling?
+
+Solmon (1975) studies the marginal propensity to save across education groups. In the 3,086 families studied, the marginal propensity to save was higher when the primary breadwinner had more schooling. The relationship depends partly on the definition of saving: a measure that includes mortgage principal payments and on-the-job training captures forms of accumulation outside a conventional financial account. Baihaqqy et al.\ (2020) examine education and financial literacy among 108 investors, including knowledge of market instruments and shareholder rights. Together these studies motivate both an earnings channel and a financial-knowledge channel. The CPS interest measure cannot distinguish between them.
+
+\section{Data and descriptive statistics}
+The data come from the IPUMS harmonization of the Current Population Survey's Annual Social and Economic Supplement. The six cross-sections initially contain 1,113,637 observations. Removing unavailable income values leaves 859,372 observations for the simple regressions. The main multiple regressions use 855,631 observations after additional exclusions. Specifications that take the logarithm of schooling exclude observations with zero recorded years of education.
+
+We convert education categories to years of schooling, $E$, and subtract interest income $I$ from total income to construct income from other sources. Because 472,526 observations have zero reported interest before transformation, we define $Y=I+1$ for the level and log analyses. A zero receipt thus remains in the sample with $\log Y=0$. Controls include age, number of children, marital status, sex, race, labor-force participation, region, and indicators for the two focal years. Appendix~\ref{app:educationtables} gives the variable definitions and complete tables.
+
+In the main sample, respondents average 44.44 years of age and 13.31 years of schooling. Mean income from other sources is \$38,136. The median adjusted interest outcome is \$1, corresponding to zero actual interest, while its mean is approximately \$1,269. A relatively small number of large receipts pull up the mean. Figure~\ref{fig:income} shows the two income distributions over the restricted plotting ranges used in the original analysis.
+
+\begin{figure}[htbp]\centering
+\panel{.49}{other-income-distribution}{(a) Income from other sources}\hfill\panel{.49}{interest-distribution}{(b) Interest income}
+\caption{Distributions of individual income. Bars give probability density, with a smoothed curve overlaid. The horizontal axes are restricted to show the concentration of observations at low income levels.}\label{fig:income}
+\end{figure}
+
+\begin{table}[htbp]\centering
+\caption{Interest income by educational attainment}\label{tab:groups}
+\begin{tabular}{lrrr}\toprule
+Education group & Observations & Mean $Y$ (\$) & Mean $\log Y$\\\midrule
+Below high school completion & 142,975 & 151.9 & 0.604\\
+High school graduate group & 474,870 & 782.2 & 1.888\\
+College graduate group & 153,442 & 2,450 & 3.697\\
+Advanced or trade study group & 84,344 & 3,760 & 4.594\\\bottomrule
+\end{tabular}
+\caption*{Group names follow the original analysis. $Y$ is interest income plus one dollar.}
+\end{table}
+
+Mean adjusted interest income rises at each step in Table~\ref{tab:groups}. The groups also differ in age and other income. For example, mean other income ranges from \$10,669 in the lowest education group to \$88,355 in the highest. These differences motivate the conditional comparisons below. The study identifies 14,115 observations, or 1.65 percent of the sample, with interest above income from other sources. Its indicator excludes negative other income and interest below 100 dollars. Observations in the indicator group averaged about 14.23 years of education, compared with 13.31 years overall. The estimated schooling difference between the indicator groups is 0.930 years (standard error 0.0256).
+
+\section{Econometric specifications}
+We compare six functional forms: linear, quadratic, cubic, linear-log, log-linear, and log-log. The simple regressions relate the outcome to schooling alone. The controlled regressions add demographic, geographic, year, and other-income variables, denoted by $X_i$. Two specifications capture the central contrast between a dollar gradient that changes with schooling and a constant slope on the log scale:
+\begin{align}
+Y_i &= \alpha + \beta_1 E_i + \beta_2 E_i^2 + \beta_3 E_i^3 + X_i'\gamma + u_i,\label{eq:cubic}\\
+\log Y_i &= a + b E_i + X_i'c + v_i.\label{eq:log}
+\end{align}
+For the simple cubic specification, the original regression uses $E_i^3$ as the sole education regressor. Equation~\eqref{eq:cubic} describes the multiple-regression specification with all three powers. We report fit on each model's dependent-variable scale. A comparison between levels and logs requires care because the two $R^2$ statistics summarize variation in different outcomes.
+
+We also add one interaction at a time to Equation~\eqref{eq:log}. For $Z_i$ equal to age, the male indicator, or income from other sources, the education slope becomes $b+dZ_i$. This tests whether respondents with different characteristics exhibit different schooling gradients while holding the other included variables fixed.
+
+\section{Results}
+\subsection{Schooling and the shape of the income gradient}
+In the simple cubic specification, fitted adjusted interest income is $-568.489+0.678 E^3$. At mean schooling, the original calculation gives a slope of about \$361 per year of education. Introducing controls reduces the estimated slope at the sample mean to about \$191. In the controlled cubic model, the education terms in the fitted equation are
+\[
+ 95.665 E-15.891 E^2+0.974 E^3.
+\]
+The implied local slope is $95.665-31.782E+2.922E^2$. Evaluated at 12 and 20 years of schooling, the original estimates are approximately \$135 and \$629 per additional year, respectively. These are derivatives of the fitted curve at particular points. They are sensitive to how schooling enters the model.
+
+In the controlled log-linear model, the education coefficient is 0.248 (standard error 0.00105). One more year of schooling corresponds to a difference of 0.248 in predicted log adjusted interest income conditional on the covariates. The original paper evaluates the associated local dollar slope at mean adjusted income, giving approximately \$315. Appendix~\ref{app:calc} records the calculations and distinguishes two simple log-linear results reported under different education codings in the original paper.
+
+\subsection{Control variables and differences across years}
+In the controlled cubic model, an additional year of age is associated with \$27.15 more in adjusted interest income. Each additional dollar of other income is associated with about 1.87 cents more. The coefficients on an additional child, marriage, and labor-force participation are approximately $-\$149$, $+\$269$, and $-\$485$. These are conditional comparisons. The intercept corresponds to an extreme reference profile and has little economic interpretation.
+
+The male coefficient illustrates the sensitivity to conditioning and functional form. It is positive in the controlled cubic model. In the log-linear model it changes from 0.187 without other income to $-0.0172$ when other income is included. The corresponding $R^2$ rises from 0.215 to 0.254. In the controlled log-linear specification the regional indicators for the Northeast, South, and West are all negative relative to the Midwest. The coefficients and standard errors for race, region, and the remaining controls appear in the appendix.
+
+The 2008 coefficient in the cubic model is about $-\$41$, while the 2020 coefficient is about $+\$661$, relative to the other sample years. On the log scale the corresponding coefficients are 0.0174 and 0.290. The sign difference for 2008 underscores the importance of the skewed outcome and the scale on which the regression is fitted. Equity-market movements provide context for these years, but the outcome here is interest, not the market return.
+
+\subsection{Interactions and hypothesis tests}
+The education--age interaction is positive (0.00243). In the original calculation at mean adjusted income, the local dollar slope is about \$222 at age 18 and \$259 at age 30. The education--male interaction is $-0.00400$, corresponding to a difference of about \$5 in the local schooling slope at the same evaluation point. The education--other-income interaction is $-3.62\times10^{-7}$. The associated local slope declines from about \$316 at the median other income (\$24,305) to \$289 at the 90th percentile (\$84,317).
+
+The reported tests reject a zero schooling coefficient in the log-linear specifications. Joint tests also reject equality of the included race coefficients and equality of the regional coefficients in the controlled specifications. The appendix reproduces the reported precision of the test results. A displayed $p$-value of 0.000 is a rounded value.
+
+\section{Interpretation and limitations}
+The schooling gradient survives adjustment for measured differences in other income and demographic characteristics. This is consistent with a role for financial participation or knowledge, although neither channel is directly measured. In the original diagnostic calculations, residuals from the simple cubic model have a mean close to zero, as expected with an intercept. Adjusted interest income has skewness of about 10 in the simple-regression sample, compared with 1.06 for its logarithm in the multiple-regression sample. These distributional details are reproduced in the appendix. Pre-tax income is an imperfect measure of resources available for investment. Assets that generate capital gains or other non-interest returns contribute nothing to the interest measure. The observed association therefore cannot establish either investment skill or the causal return to another year of education.
+
+The spread of interest income changes markedly with education and the level outcome is strongly right-skewed. Log transformation reduces the skewness, but does not establish that regression errors are normal or independent. Respondents from the same household may share unobserved influences. The standard errors in the original tables and their resulting significance levels should be read with those limitations in mind.
+
+\begin{thebibliography}{9}\small
+\bibitem{bai} Baihaqqy, M. R. I., et al. (2020). The correlation between education level and understanding of financial literacy and its effect on investment decisions in capital markets. \emph{Journal of Education and E-Learning Research}, 7(3), 306--313. \href{https://doi.org/10.20448/journal.509.2020.73.306.313}{doi:10.20448/journal.509.2020.73.306.313}.
+\bibitem{cole} Cole, S. A., et al. (2012). Smart Money: The Effect of Education on Financial Behavior. \emph{SSRN Electronic Journal}. \href{https://doi.org/10.2139/ssrn.1317298}{doi:10.2139/ssrn.1317298}.
+\bibitem{cps} Flood, S., M. King, R. Rodgers, S. Ruggles, J. R. Warren, and M. Westberry. \emph{Integrated Public Use Microdata Series, Current Population Survey}. IPUMS, Minneapolis. \href{https://doi.org/10.18128/D030.V11.0}{Dataset link cited in the original study}.
+\bibitem{solmon} Solmon, L. (1975). \href{https://www.nber.org/system/files/chapters/c3700/c3700.pdf}{The Relation between Schooling and Savings Behavior: An Example of the Indirect Effects of Education}.
+\bibitem{fred} S\&P Dow Jones Indices LLC. \emph{S\&P 500} [SP500]. Federal Reserve Bank of St. Louis, FRED, December 2023. \url{https://fred.stlouisfed.org/series/SP500}.
+\end{thebibliography}
+
+\clearpage\appendix
+\section{Variables, descriptive statistics, and estimates}\label{app:educationtables}
+\input{tables}
+\clearpage
+\section{Additional calculations}\label{app:calc}
+With $E$ measured in years, the simple level fits reported in the original calculations include
+\begin{align*}
+\widehat Y_{\rm linear}&=-2986.234+319.423 E, &
+\widehat Y_{\rm quadratic}&=-1307.123+13.807 E^2,\\
+\widehat Y_{\rm lin\text{-}log}&=-6622.355+3080.567\log E, &
+\widehat{\log Y}_{\rm log\text{-}log}&=-7.361+3.759\log E .
+\end{align*}
+The narrative also reports $\widehat{\log Y}=-2.743+0.376 E$ using years of schooling. The simple log-linear regression table instead labels the predictor \texttt{educ} and reports an estimate of 0.0459. The variable labels and coefficients reflect the two distinct entries in the original study.
+
+For the controlled cubic model, the original evaluation of $\partial\widehat Y/\partial E$ gives 190.527 at mean schooling. For the log-linear model, the local slope evaluated at the sample mean of $Y$ is $0.248\times1269.485=314.83$. The corresponding elasticity evaluated at mean schooling is approximately 3.302. Applying the same local conversion to the three separate interaction models yields
+\begin{align*}
+\text{Age:}\quad &166.303+3.085\,\mathrm{age},\\
+\text{Sex:}\quad &317.371-5.078\,\mathrm{male},\\
+\text{Other income:}\quad &327.527-0.000460\,\mathrm{other\ income}.
+\end{align*}
+
+\section{Distributional detail}
+The original Stata output gives percentiles and tail behavior for adjusted interest income, its logarithm, and schooling. The univariate and complete-case samples have different observation counts.
+\begin{figure}[htbp]\centering
+\includegraphics[width=.73\linewidth]{figures/interest-percentiles.png}\\
+\includegraphics[width=.73\linewidth]{figures/log-interest-percentiles.png}
+\caption{Detailed summaries for adjusted interest income (top) and its logarithm (bottom), from the original output.}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.82\linewidth]{figures/complete-case-percentiles.png}
+\caption{Complete-case distributional summaries for adjusted interest income and years of schooling.}
+\end{figure}
+\clearpage\section{Stata analysis code}
+The listing follows the commands printed in the study appendix. The \href{https://fushiwang.github.io/academic/education-investment.do}{website companion do-file} is also available separately.
+\input{code}
+\end{document}

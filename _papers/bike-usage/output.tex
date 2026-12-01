@@ -1,0 +1,241 @@
+\subsection{Full candidate model}
+{
+\footnotesize
+\begin{verbatim}
+Model (1): Full Model
+Residuals:
+    Min      1Q  Median      3Q     Max
+-294.24  -44.72   -6.95   40.80  412.84
+
+Coefficients: Omitted for ease of view.
+
+Residual standard error: 75.38 on 8599 degrees of freedom
+Multiple R-squared:  0.6842,
+Adjusted R-squared:  0.6826
+F-statistic: 414.1 on 45 and 8599 DF,  p-value: < 2.2e-16
+
+                      GVIF Df GVIF^(1/(2*Df))
+atemp              5.492941  1        2.343703
+hum                1.918966  1        1.385268
+hr                 1.676745 23        1.011299
+windspeed          1.180560  1        1.086536
+month            356.700913 11        1.306212
+seasonSummer       7.549135  1        2.747569
+seasonFall        10.498528  1        3.240143
+seasonWinter       7.358135  1        2.712588
+holiday            1.087977  1        1.043061
+weathersit_Mist    1.212176  1        1.100989
+weathersit_Light   1.331938  1        1.154096
+weathersit_Heavy   1.006029  1        1.003010
+\end{verbatim}
+}
+\subsection{Reduced candidate model}
+{
+\footnotesize
+\begin{verbatim}
+Model (2): Reduced Model
+Residuals:
+    Min      1Q  Median      3Q     Max
+-291.01  -45.00   -6.58   41.10  412.14
+
+Coefficients: Coefficients: Omitted for ease of view.
+Residual standard error: 75.76 on 8602 degrees of freedom
+Multiple R-squared:  0.681,
+Adjusted R-squared:  0.6794
+F-statistic: 437.2 on 42 and 8602 DF,  p-value: < 2.2e-16
+                    GVIF Df GVIF^(1/(2*Df))
+atemp            5.460328  1        2.336734
+hum              1.917432  1        1.384714
+hr               1.673644 23        1.011259
+month            6.531792 11        1.089048
+windspeed        1.176438  1        1.084637
+holiday          1.081911  1        1.040150
+weathersit_Mist  1.210164  1        1.100074
+weathersit_Light 1.329553  1        1.153063
+weathersit_Heavy 1.006028  1        1.003009
+\end{verbatim}
+}
+\subsection{Further reduced candidate model}
+{
+\footnotesize
+\begin{verbatim}
+Model (3): Further Reduced Model
+Residuals:
+    Min      1Q  Median      3Q     Max
+-277.21  -46.97   -4.25   38.65  416.58
+
+Coefficients: Omitted for ease of view.
+
+Residual standard error: 78.67 on 8613 degrees of freedom
+Multiple R-squared:  0.6555,
+Adjusted R-squared:  0.6543
+F-statistic: 528.7 on 31 and 8613 DF,  p-value: < 2.2e-16
+
+                    GVIF Df GVIF^(1/(2*Df))
+atemp            1.086316  1        1.042265
+hum              1.691114  1        1.300428
+hr               1.446964 23        1.008064
+windspeed        1.137662  1        1.066612
+holiday          1.068761  1        1.033809
+weathersit_Mist  1.176570  1        1.084698
+weathersit_Light 1.317600  1        1.147868
+weathersit_Heavy 1.004683  1        1.002339
+\end{verbatim}
+}
+\subsection{Selected ordinary least squares model}
+{
+\footnotesize
+\begin{verbatim}
+Call:
+lm(formula = ut ~ atemp + hum + hr + windspeed + month + seasonSummer +
+    seasonFall + seasonWinter + holiday + weathersit_Mist + weathersit_Light,
+    data = data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-294.29  -44.75   -6.94   40.77  412.65
+
+Coefficients:
+                 Estimate Std. Error t value Pr(>|t|)
+(Intercept)       -21.877      6.495  -3.368 0.000759 ***
+atemp             166.681     10.723  15.544  < 2e-16 ***
+hum               -76.653      5.716 -13.410  < 2e-16 ***
+...
+hr22               56.761      5.609  10.120  < 2e-16 ***
+...other 22 entries omitted for ease of view.
+windspeed         -19.865      7.149  -2.779 0.005471 ***
+...
+month5             67.604      7.714   8.763  < 2e-16 ***
+...other 10 entries omitted for ease of view.
+seasonSummer       17.337      5.110   3.393 0.000695 ***
+seasonFall         29.874      5.993   4.985 6.31e-07 ***
+seasonWinter       47.925      5.099   9.400  < 2e-16 ***
+holiday           -14.097      5.002  -2.818 0.004843 ***
+weathersit_Mist    -4.598      2.041  -2.252 0.024318 ***
+weathersit_Light  -46.892      3.256 -14.401  < 2e-16 ***
+
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 75.37 on 8601 degrees of freedom
+Multiple R-squared:  0.6842,
+Adjusted R-squared:  0.6826
+F-statistic: 433.4 on 43 and 8601 DF,  p-value: < 2.2e-16
+\end{verbatim}
+}
+\subsection{Selected lasso coefficients}
+{
+\footnotesize
+\begin{verbatim}
+(Intercept)        -19.180535
+atemp              174.717977
+hum                -76.533065
+...
+hr17               282.118869
+...
+windspeed          -19.048303
+...
+month5              60.344149
+...
+seasonSummer        19.906653
+seasonFall          32.921210
+seasonWinter        49.976760
+holiday            -13.858648
+weathersit_Mist     -4.657095
+weathersit_Light   -46.674790
+\end{verbatim}
+}
+\subsection{Log-linear model with working-day interactions}
+{
+\footnotesize
+\begin{verbatim}
+Call:
+lm(formula = log(ut) ~ atemp + hum + hr + windspeed + month +
+    seasonSummer + seasonFall + seasonWinter + workingday + holiday +
+    weathersit_Mist + weathersit_Light + weathersit_Heavy + hr *
+    workingday, data = data)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-2.86482 -0.17708  0.03286  0.21871  2.00411
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept)       3.24186    0.04722  68.657  < 2e-16 ***
+atemp             1.22245    0.05849  20.900  < 2e-16 ***
+hum              -0.36167    0.03117 -11.604  < 2e-16 ***
+hr1              -0.27184    0.05432  -5.005 5.71e-07 ***
+hr2              -0.50213    0.05444  -9.224  < 2e-16 ***
+hr3              -1.20413    0.05445 -22.115  < 2e-16 ***
+hr4              -2.39311    0.05458 -43.845  < 2e-16 ***
+hr5              -2.38358    0.05536 -43.053  < 2e-16 ***
+hr6              -1.77390    0.05447 -32.569  < 2e-16 ***
+hr7              -0.90365    0.05421 -16.668  < 2e-16 ***
+hr8               0.02348    0.05420   0.433 0.664906 ***
+hr9               0.55373    0.05423  10.211  < 2e-16 ***
+hr10              0.95418    0.05431  17.570  < 2e-16 ***
+hr11              1.13847    0.05441  20.923  < 2e-16 ***
+hr12              1.28265    0.05457  23.506  < 2e-16 ***
+hr13              1.28450    0.05469  23.485  < 2e-16 ***
+hr14              1.28080    0.05481  23.368  < 2e-16 ***
+hr15              1.25311    0.05480  22.867  < 2e-16 ***
+hr16              1.23776    0.05479  22.591  < 2e-16 ***
+hr17              1.14511    0.05468  20.944  < 2e-16 ***
+hr18              1.00676    0.05461  18.435  < 2e-16 ***
+hr19              0.85013    0.05447  15.608  < 2e-16 ***
+hr20              0.60492    0.05442  11.117  < 2e-16 ***
+hr21              0.40173    0.05435   7.392 1.59e-13 ***
+hr22              0.20920    0.05434   3.850 0.000119 ***
+hr23             -0.06302    0.05433  -1.160 0.246105 ***
+windspeed        -0.24214    0.03892  -6.222 5.13e-10 ***
+month2            0.22904    0.02302   9.948  < 2e-16 ***
+month3            0.22763    0.02525   9.015  < 2e-16 ***
+month4            0.43265    0.03935  10.996  < 2e-16 ***
+month5            0.71247    0.04200  16.962  < 2e-16 ***
+month6            0.58926    0.04401  13.390  < 2e-16 ***
+month7            0.42847    0.04988   8.590  < 2e-16 ***
+month8            0.45504    0.04797   9.487  < 2e-16 ***
+month9            0.54606    0.04274  12.776  < 2e-16 ***
+month10           0.44900    0.03891  11.541  < 2e-16 ***
+month11           0.33951    0.03767   9.014  < 2e-16 ***
+month12           0.33783    0.02941  11.485  < 2e-16 ***
+seasonSummer      0.23863    0.02781   8.582  < 2e-16 ***
+seasonFall        0.33495    0.03261  10.270  < 2e-16 ***
+seasonWinter      0.49438    0.02774  17.819  < 2e-16 ***
+workingday       -0.93933    0.04653 -20.189  < 2e-16 ***
+holiday          -0.15803    0.02806  -5.633 1.83e-08 ***
+ weathersit_Mist  -0.03392    0.01116  -3.040 0.002371  ***
+weathersit_Light -0.58034    0.01777 -32.658  < 2e-16 ***
+weathersit_Heavy -0.47035    0.41154  -1.143 0.253104 ***
+hr1:workingday   -0.49987    0.06569  -7.610 3.03e-14 ***
+hr2:workingday   -0.90292    0.06593 -13.695  < 2e-16 ***
+hr3:workingday   -0.72341    0.06617 -10.932  < 2e-16 ***
+
+hr4:workingday    0.58466    0.06637   8.809  < 2e-16 ***
+hr5:workingday    1.94242    0.06651  29.206  < 2e-16 ***
+hr6:workingday    2.86644    0.06574  43.603  < 2e-16 ***
+hr7:workingday    3.01017    0.06556  45.917  < 2e-16 ***
+hr8:workingday    2.61990    0.06557  39.955  < 2e-16 ***
+hr9:workingday    1.42088    0.06558  21.667  < 2e-16 ***
+hr10:workingday   0.36448    0.06556   5.560 2.79e-08 ***
+hr11:workingday   0.25637    0.06556   3.910 9.29e-05 ***
+hr12:workingday   0.30769    0.06554   4.695 2.71e-06 ***
+hr13:workingday   0.28580    0.06556   4.360 1.32e-05 ***
+hr14:workingday   0.19213    0.06556   2.931 0.003390 ***
+hr15:workingday   0.29322    0.06553   4.474 7.76e-06 ***
+hr16:workingday   0.68863    0.06553  10.509  < 2e-16 ***
+hr17:workingday   1.44016    0.06551  21.984  < 2e-16 ***
+hr18:workingday   1.51481    0.06563  23.082  < 2e-16 ***
+hr19:workingday   1.33361    0.06563  20.319  < 2e-16 ***
+hr20:workingday   1.26480    0.06563  19.271  < 2e-16 ***
+hr21:workingday   1.18674    0.06563  18.082  < 2e-16 ***
+hr22:workingday   1.12585    0.06563  17.153  < 2e-16 ***
+hr23:workingday   0.93734    0.06564  14.280  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.41 on 8576 degrees of freedom
+Multiple R-squared:  0.9207,
+Adjusted R-squared:  0.9201
+F-statistic:  1464 on 68 and 8576 DF,  p-value: < 2.2e-16
+\end{verbatim}
+}

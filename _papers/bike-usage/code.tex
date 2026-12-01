@@ -1,0 +1,344 @@
+{
+\footnotesize
+\begin{verbatim}
+---
+output:
+  pdf_document: default
+  html_document: default
+---
+```{r}
+# Run from the folder containing the two CSV files.
+hour = read.csv("bike_hour.csv")
+day = read.csv("bike_day.csv")
+```
+
+DATA CLEANING
+```{r}
+hour_2011 = hour[hour$yr == 0, ]
+hour_2012 = hour[hour$yr == 1, ]
+user_total = hour_2011$registered + hour_2011$casual
+user_difference = (hour_2011$registered) / user_total
+
+seasonSpring = ifelse(hour_2011$season == 1, 1, 0) #NULL Predictor
+seasonSummer = ifelse(hour_2011$season == 2, 1, 0)
+seasonFall   = ifelse(hour_2011$season == 3, 1, 0)
+seasonWinter = ifelse(hour_2011$season == 4, 1, 0)
+
+weathersit_Clear = ifelse(hour_2011$weathersit == 1, 1, 0) #NULL Predictor
+weathersit_Mist = ifelse(hour_2011$weathersit == 2, 1, 0)
+weathersit_Light = ifelse(hour_2011$weathersit == 3, 1, 0)
+weathersit_Heavy = ifelse(hour_2011$weathersit == 4, 1, 0)
+
+hour_2011$hr = as.factor(hour_2011$hr)
+
+hour_2011$mnth = as.factor(hour_2011$mnth)
+
+data = data.frame(
+  ut = user_total,
+  atemp = hour_2011$atemp,
+  hum = hour_2011$hum,
+  hr = hour_2011$hr,
+  month = hour_2011$mnth,
+  windspeed = hour_2011$windspeed,
+  workingday = hour_2011$workingday,
+  holiday = hour_2011$holiday,
+  seasonSummer = seasonSummer,
+  seasonFall = seasonFall,
+  seasonWinter = seasonWinter,
+  weathersit_Mist = weathersit_Mist,
+  weathersit_Light = weathersit_Light,
+  weathersit_Heavy = weathersit_Heavy
+)
+
+```
+
+REGRESSION
+
+```{r}
+full_model = lm(ut ~ atemp + hum + hr + windspeed + month + seasonSummer + seasonFall +
+               seasonWinter + workingday + holiday + weathersit_Mist + weathersit_Light +
+weathersit_Heavy,
+            data = data)
+summary(full_model)
+```
+
+VARIANCE INFLATION FACTOR
+
+```{r}
+library(car)
+vif(full_model)
+# month correlated with season, lets omit season.
+```
+
+REFINED MODEL
+
+```{r}
+model_r = lm(ut ~ atemp + hum + hr + month + windspeed + workingday + holiday +
+weathersit_Mist + weathersit_Light + weathersit_Heavy,
+            data = data)
+summary(model_r)
+vif(model_r)
+# atemp correlated with month, but we do want to capture the effect of month.
+```
+
+Partial-F Test
+
+```{r}
+model_a = full_model
+model_b = model_r
+vif(model_a) # way higher vif magnitude
+vif(model_b) # lesser vif magnitude
+anova(model_a, model_b)
+```
+
+Comparing Models
+
+```{r}
+model_rr = lm(ut ~ atemp + hum + hr + windspeed + workingday + holiday + weathersit_Mist +
+weathersit_Light + weathersit_Heavy,
+            data = data)
+summary(model_rr)
+vif(model_rr)
+anova(model_rr,model_b)
+AIC(model, model_r, model_rr)
+BIC(model, model_r, model_rr)
+```
+
+Final OLS Model
+
+```{r}
+stepwise_model = step(full_model, direction = "both")
+summary(stepwise_model)
+avPlots(stepwise_model)
+```
+
+Assumptions testing:
+
+```{r}
+res = residuals(full_model)
+qqnorm(res)
+qqline(res, col = "red")
+#From the QQ-Plot, it does not appear that the residuals are normally distributed.
+library(nortest)
+ad.test(res)
+#However, we can't statistically conclude that it isn't, given the results of our shapiro
+    test.
+
+#############################################################################
+#############
+
+plot(fitted(full_model), residuals(full_model),
+     main = "Residuals vs Fitted Values",
+     xlab = "Fitted Values", ylab = "Residuals")
+abline(h = 0, col = "red")
+#From the plot, the variance of the residuals does not appear to be homoskedastic.
+bptest(model)
+```
+
+LASSO Model
+
+```{r}
+full_model = stepwise_model
+library(glmnet)
+lasso_model = glmnet(x = model.matrix(full_model)[,-1],
+                     y = data$ut,
+                     alpha = 1)
+summary(lasso_model)
+
+plot(lasso_model, xvar = "lambda", label = TRUE)
+```
+
+BEST LASSO-MODEL
+
+```{r}
+cv_model = cv.glmnet(x = model.matrix(full_model)[,-1],
+                     y = data$ut,
+                     alpha = 1)
+best_lambda = cv_model$lambda.min
+
+cat("Best Lambda - LASSO:", best_lambda)
+
+lasso_coef = coef(lasso_model, s = best_lambda)
+
+lasso_pred = predict(lasso_model, s = best_lambda, newx = model.matrix(model)[,-1])
+
+y = data$ut
+SSE = sum((y - lasso_pred)^2)
+SST = sum((y - mean(y))^2)
+
+lasso_R2 = 1 - SSE/SST
+
+p = sum(coef(lasso_model, s = best_lambda)[-1] != 0)
+
+n = length(y)
+
+lasso_adjR2 = 1 - (1 - lasso_R2) * (n - 1) / (n - p - 1)
+lasso_adjR2
+lasso_coef
+```
+
+RIDGE Model
+
+```{r}
+full_model = stepwise_model
+
+ridge_model = glmnet(x = model.matrix(full_model)[,-1],
+                     y = data$ut,
+                     alpha = 0)
+summary(ridge_model)
+plot(ridge_model, xvar = "lambda", label = TRUE)
+```
+
+BEST LASSO-MODEL
+
+```{r}
+cv_model = cv.glmnet(x = model.matrix(full_model)[,-1],
+                     y = data$ut,
+                     alpha = 0)
+best_lambda = cv_model$lambda.min
+
+cat("Best Lambda - RIDGE:", best_lambda)
+
+ridge_coef = coef(ridge_model, s = best_lambda)
+
+ridge_pred = predict(ridge_model, s = best_lambda, newx = model.matrix(full_model)[,-1])
+
+y = data$ut
+SSE = sum((y - ridge_pred)^2)
+SST = sum((y - mean(y))^2)
+
+ridge_R2 = 1 - SSE/SST
+
+p = sum(coef(ridge_model, s = best_lambda)[-1] != 0)
+
+n = length(y)
+
+ridge_adjR2 = 1 - (1 - ridge_R2) * (n - 1) / (n - p - 1)
+ridge_adjR2
+ridge_coef
+```
+
+Predictions
+
+```{r}
+user_total_2012 = hour_2012$registered + hour_2012$casual
+
+data2012 = data.frame(
+  atemp = hour_2012$atemp,
+  hum = hour_2012$hum,
+  hr = hour_2012$hr,
+  month = hour_2012$mnth,
+  windspeed = hour_2012$windspeed,
+  holiday = hour_2012$holiday,
+  seasonSummer = ifelse(hour_2012$season == 2, 1, 0),
+  seasonFall   = ifelse(hour_2012$season == 3, 1, 0),
+  seasonWinter = ifelse(hour_2012$season == 4, 1, 0),
+  weathersit_Mist  = ifelse(hour_2012$weathersit == 2, 1, 0),
+  weathersit_Light = ifelse(hour_2012$weathersit == 3, 1, 0),
+  weathersit_Heavy = ifelse(hour_2012$weathersit == 4, 1, 0)
+)
+
+data2012$hr    = factor(data2012$hr,    levels = levels(data$hr))
+data2012$month = factor(data2012$month, levels = levels(data$month))
+
+tt      = terms(full_model)
+X_2012  = model.matrix(delete.response(tt), data = data2012)
+
+beta_hats_ols = coef(full_model)
+
+X_2012    = X_2012[, names(beta_hats_ols), drop = FALSE]
+
+yhat_2012_ols = (X_2012 %*% beta_hats_ols)
+y_2012    = user_total_2012
+
+yhat_2012_lasso = X_2012 %*% lasso_coef
+yhat_2012_ridge = X_2012 %*% ridge_coef
+
+plot(yhat_2012_ols, y_2012,
+     main = "Predicted vs Actual (2012)",
+     xlab = "Predicted", ylab = "Actual")
+abline(0, 1, col = "red", lwd = 2)
+plot(yhat_2012_lasso, y_2012,
+     main = "Predicted vs Actual (2012)",
+     xlab = "Predicted", ylab = "Actual")
+abline(0, 1, col = "red", lwd = 2)
+plot(yhat_2012_ridge, y_2012,
+     main = "Predicted vs Actual (2012)",
+     xlab = "Predicted", ylab = "Actual")
+
+abline(0, 1, col = "red", lwd = 2)
+mae_ols = mean(abs(yhat_2012_ols - y_2012))
+mae_lasso = mean(abs(yhat_2012_lasso - y_2012))
+mae_ridge = mean(abs(yhat_2012_ridge - y_2012))
+print()
+
+sd(y_2012)
+library(ggplot2)
+
+ggplot(data.frame(y_2012), aes(x = y_2012)) +
+  geom_histogram(
+    bins = 30,
+    fill = "skyblue",
+    color = "white",
+    alpha = 0.8
+  ) +
+  labs(
+    title = "Distribution of Total Users in 2012",
+    x = "Total Users",
+    y = "Frequency"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.title = element_text(face = "bold")
+  )
+
+```
+
+Additional Testing
+
+```{r}
+data = data[-586, ]
+model = lm(log(ut) ~ poly(atemp,2) + hum + hr + windspeed + month + seasonSummer +
+seasonFall +
+               seasonWinter + workingday + holiday + weathersit_Mist + weathersit_Light +
+weathersit_Heavy + hr*workingday,
+            data = data)
+summary(model)
+3res = residuals(model)
+plot(x = fitted(model), y = res)
+vif(model)
+bhats = coef(model)
+
+y_2012    = user_total_2012
+
+hour_2012$hr = as.factor(hour_2012$hr)
+hour_2012$mnth = as.factor(hour_2012$mnth)
+data2012 = data.frame(
+  atemp = hour_2012$atemp,
+  hum = hour_2012$hum,
+  hr = hour_2012$hr,
+  month = hour_2012$mnth,
+  windspeed = hour_2012$windspeed,
+  workingday = hour_2012$workingday,
+  holiday = hour_2012$holiday,
+  seasonSummer = ifelse(hour_2012$season == 2, 1, 0),
+  seasonFall   = ifelse(hour_2012$season == 3, 1, 0),
+  seasonWinter = ifelse(hour_2012$season == 4, 1, 0),
+  weathersit_Mist  = ifelse(hour_2012$weathersit == 2, 1, 0),
+  weathersit_Light = ifelse(hour_2012$weathersit == 3, 1, 0),
+  weathersit_Heavy = ifelse(hour_2012$weathersit == 4, 1, 0)
+
+)
+
+y_2012_hat = exp(predict(model, newdata = data2012))
+plot(y_2012_hat, y_2012,
+     main = "Predicted vs Actual (2012)",
+     xlab = "Predicted", ylab = "Actual")
+abline(0, 1, col = "red", lwd = 2)
+
+mae = mean(abs(y_2012_hat - y_2012))
+mae
+```
+\end{verbatim}
+}

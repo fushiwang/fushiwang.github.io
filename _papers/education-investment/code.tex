@@ -1,0 +1,213 @@
+{
+\footnotesize
+\begin{verbatim}
+//////////PRELIMINARY COMMANDS//////////
+clear all
+cap log close
+* Run from the folder containing the CPS extract.
+log using "Stata EC204 Project Log File.log", replace
+use "cps_00008.dta"
+//////////DATA CLEANING//////////
+cap gen int_la = incint + 1 // Income from Interest LOG adjusted
+// Income Total LOG adjusted
+drop if incint == 9999999 // 9999999 = N.I.U. (Not in Universe).
+drop if inctot == 999999999 // 999999999 = N.I.U (Not in Universe).
+cap gen incother = inctot - incint
+cap gen educ_rev = educ
+replace educ_rev = 0 if educ == 2
+replace educ_rev = 2.5 if educ == 10
+
+replace educ_rev = 5.5 if educ == 20
+replace educ_rev = 7.5 if educ == 30
+replace educ_rev = 9 if educ == 40
+replace educ_rev = 10 if educ == 50
+replace educ_rev = 11 if educ == 60
+replace educ_rev = 12 if educ == 71 // no diploma
+replace educ_rev = 12 if educ == 73
+replace educ_rev = 14 if educ == 81 // no degree
+replace educ_rev = 14 if educ == 91
+replace educ_rev = 14 if educ == 92
+replace educ_rev = 16 if educ == 111
+replace educ_rev = 18 if educ == 123
+replace educ_rev = 19 if educ == 124 // professional school average
+replace educ_rev = 20 if educ == 125 // PHD
+cap gen educ_sq = educ_rev * educ_rev
+cap gen educ_cb = educ_rev * educ_rev * educ_rev
+cap gen int_la_log = log(int_la)
+cap gen educ_log = log(educ_rev)
+//////////CATEGORICAL & DUMMY VARIABLES//////////
+generate educ_cat = 1 if educ_rev < 12
+replace educ_cat = 2 if educ_rev >= 12 & educ_rev < 16
+replace educ_cat = 3 if educ_rev == 16
+replace educ_cat = 4 if educ_rev > 16 & educ_rev <= 20
+label define educ_cat1 1 "Before Graduating High School" 2 "High School Graduate" 3 "College
+Graduate(Bachelor's Degree)" 4 "Pursuing trade school/Masters/PHD"
+label values educ_cat educ_cat1
+label variable educ_cat educ_cat1
+label variable educ_cat "categorical education of an individual"
+gen y_2008 = 1 if year == 2008
+replace y_2008 = 0 if year != 2008
+gen y_2019 = 1 if year == 2019
+replace y_2019 = 0 if year != 2019
+gen y_2022 = 1 if year == 2022
+replace y_2022 = 0 if year != 2022
+gen y_2010 = 1 if year == 2010
+
+replace y_2010 = 0 if year != 2010
+gen y_2009 = 1 if year == 2009
+replace y_2009 = 0 if year != 2009
+gen y_2020 = 1 if year == 2020
+replace y_2020 = 0 if year != 2020
+capture generate male = 1
+replace male = 0 if sex == 2
+// gender dummy
+capture generate white = 0
+replace white = 1 if race == 100
+capture generate black = 0
+replace black = 1 if race == 200
+capture generate asian = 0
+replace asian = 1 if race == 651
+// race dummies
+capture gen married = 1 if marst == 1
+replace married = 0 if married ==.
+// married dummies
+capture gen working = 1 if labforce == 2
+replace working = 0 if labforce == 1
+drop if labforce == 0
+// labor force dummies
+capture gen northeast = 0
+replace northeast = 1 if region == 11
+replace northeast = 1 if region == 12
+capture gen midwest = 0
+replace midwest = 1 if region == 21
+replace midwest = 1 if region == 22
+capture gen south = 0
+replace south = 1 if region == 31
+replace south = 1 if region == 32
+
+replace south = 1 if region == 33
+capture gen west = 0
+replace west = 1 if region == 41
+replace west = 1 if region == 42
+// region dummies
+//////////SIMPLE LINEAR REGRESSION//////////
+reg int_la educ_rev
+outreg2 using myreg.doc, replace ctitle(Linear)
+reg int_la educ_sq
+outreg2 using myreg.doc, append ctitle(Quadratic)
+reg int_la educ_cb
+outreg2 using myreg.doc, append ctitle(Cubic)
+reg int_la educ_log
+outreg2 using myreg.doc, append ctitle(Lin-Log)
+reg int_la_log educ
+outreg2 using myreg.doc, append ctitle(Log-Lin)
+reg int_la_log educ_log
+outreg2 using myreg.doc, append ctitle(Log-Log)
+//////////BYSORT TABLES//////////
+bys educ_cat: outreg2 using summary2.doc, replace sum(log) eqkeep(N mean) keep(int_la
+int_la_log)
+bys educ_cat: outreg2 using summary3.doc, replace sum(log) eqkeep(N mean) keep(int_la
+int_la_log age incother black white asian married northeast south west working nchild)
+//////////R^2 ANALYSIS//////////
+reg int_la educ_rev
+reg int_la educ_sq
+reg int_la educ_cb
+predict int_lahat, xb
+predict ehat_cb_s, resid
+reg int_la educ_log
+reg int_la_log educ_rev
+reg int_la_log educ_log
+reg int_la educ_cb
+reg int_la_log educ_rev
+
+cap predict lyhat_s, xb
+cap gen yhat_s = exp(lyhat_s)
+corr int_la yhat_s
+scalar R_sq_loglin_s = r(rho)^2
+di R_sq_loglin_s
+outreg2 using summary.doc, replace sum(log) keep(educ_rev educ_sq educ_cb educ_log int_la
+int_la_log ehat_cb_s)
+outreg2 using summary4.doc, replace sum(log) keep(educ_rev educ_sq educ_cb educ_log
+int_la int_la_log age incother black white asian male nchild married working y_2008 y_2020
+northeast south west ehat_cb_s)
+//////////MULTIPLE REGRESSION//////////
+reg int_la educ_rev age incother black white asian male nchild married working y_2008 y_2020
+northeast south west
+outreg2 using myregM.doc, replace ctitle(Linear)
+reg int_la educ_rev educ_sq age incother black white asian male nchild married working y_2008
+y_2020 northeast south west
+outreg2 using myregM.doc, append ctitle(Quadratic)
+reg int_la educ_rev educ_sq educ_cb age incother black white asian male nchild married
+working y_2008 y_2020 northeast south west
+outreg2 using myregM.doc, append ctitle(Cubic)
+reg int_la educ_log age incother black white asian male nchild married working y_2008 y_2020
+northeast south west
+outreg2 using myregM.doc, append ctitle(Lin-Log)
+reg int_la_log educ_rev age incother black white asian male nchild married working y_2008
+y_2020 northeast south west
+outreg2 using myregM.doc, append ctitle(Log-Lin)
+reg int_la_log educ_log age incother black white asian male nchild married working y_2008
+y_2020 northeast south west
+outreg2 using myregM.doc, append ctitle(Log-Log)
+reg int_la_log educ_rev age incother black white asian male nchild married working y_2008
+y_2020 northeast south west
+cap predict lyhat_m1, xb
+cap gen yhat_m1 = exp(lyhat_m1)
+corr int_la yhat_m1
+scalar Rsq_log_lin_m = r(rho)^2
+
+di Rsq_log_lin_m
+//////////INTERACTION TERMS//////////
+cap gen educ_age = educ_rev*age
+cap gen educ_male = educ_rev*male
+cap gen educ_incother = educ_rev*incother
+reg int_la_log educ_rev age educ_age incother black white asian male nchild married working
+y_2008 y_2020 northeast south west
+outreg2 using myregMInteraction.doc, replace ctitle(Educ_Age)
+reg int_la_log educ_rev age incother black white asian male educ_male nchild married working
+y_2008 y_2020 northeast south west
+outreg2 using myregMInteraction.doc, append ctitle(Educ_Male)
+reg int_la_log educ_rev age incother educ_incother black white asian male nchild married
+working y_2008 y_2020 northeast south west
+outreg2 using myregMInteraction.doc, append ctitle(Educ_Incother)
+//////////HYPOTHESIS TESTING//////////
+reg int_la_log educ_rev age incother black white asian male nchild married working y_2008
+y_2020 northeast south west
+test black = white = asian
+reg int_la_log educ_rev age educ_age incother black white asian male nchild married working
+y_2008 y_2020 northeast south west
+test black = white = asian
+test northeast = south = west
+reg int_la_log educ_rev age incother black white asian male educ_male nchild married working
+y_2008 y_2020 northeast south west
+test black = white = asian
+test northeast = south = west
+reg int_la_log educ_rev age incother educ_incother black white asian male nchild married
+working y_2008 y_2020 northeast south west
+test black = 0
+test black = white = asian
+test northeast = south = west
+//////////SHORT OUTLIER ANALYSIS//////////
+capture generate incother = inctot - incint
+capture generate int_inc = 0 // 1 if people earn more from interests than they do from other
+sources
+
+replace int_inc = 1 if incint > incother
+replace int_inc = 0 if incother < 0 //if in debt, then remove, since uncertain
+replace int_inc = 0 if incint == 0
+replace int_inc = 0 if incint < 100
+reg educ_rev int_inc
+////MALE PHENOMENON TESTING////
+reg int_la_log educ_rev age incother black white asian male nchild married working y_2008
+y_2020 northeast south west
+outreg2 using myreg2.doc, replace ctitle(Income)
+reg int_la_log educ_rev age black white asian male nchild married working y_2008 y_2020
+northeast south west
+outreg2 using myreg2.doc, append ctitle(No Income)
+/////GRAPHS FOR DISTRIBUTION OF INCOME////
+histogram inctot if inctot >= -20000 & inctot <= 1000000, bin(100) normal xtitle("Income from
+non-interest sources> in $") ytitle("Probability Density")
+histogram incint if inctot >= 0 & inctot <= 100000, bin(100) normal xtitle("Income from
+interest-only sources> in $") ytitle("Probability Density")
+\end{verbatim}
+}
