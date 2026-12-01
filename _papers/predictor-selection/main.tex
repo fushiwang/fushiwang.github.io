@@ -5,12 +5,14 @@
 \newcommand{\RSS}{\operatorname{RSS}}
 \title{Choosing Predictors in Linear Regression:\\ Prediction Accuracy and Coefficient Precision}
 \author{Fushi Wang}
-\date{Working Rough Draft $\cdot$ November 30, 2026}
+\date{Working Rough Draft $\cdot$ November 2026}
 \hypersetup{pdftitle={Choosing Predictors in Linear Regression},pdfauthor={Fushi Wang},pdfsubject={Working Rough Draft}}
 \begin{document}
 \maketitle
 \begin{abstract}
 When does a predictor earn its place in a regression? I measure the squared bias of fitted values relative to the noise variance and the variance of each retained coefficient estimate relative to its variance in the full model. I then ask whether a predictor's statistical evidence should earn a model points for including it or impose a cost when that evidence is weak. A two-predictor calculation exposes a difficulty: the estimated cost of omission and the partial test can use exactly the same information. I propose a candidate score and identify what would have to be established before using it for selection.
+
+\noindent\textbf{This is a working rough draft. No simulations have been run, and score formula is NOT finalized.}
 \end{abstract}
 
 \section{The selection question}
